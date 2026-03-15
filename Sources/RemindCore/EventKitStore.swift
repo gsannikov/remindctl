@@ -5,6 +5,18 @@ public actor RemindersStore {
   private let eventStore = EKEventStore()
   private let calendar: Calendar
 
+  private struct ReminderData: Sendable {
+    let id: String
+    let title: String
+    let notes: String?
+    let isCompleted: Bool
+    let completionDate: Date?
+    let priority: Int
+    let dueDateComponents: DateComponents?
+    let listID: String
+    let listName: String
+  }
+
   public init(calendar: Calendar = .current) {
     self.calendar = calendar
   }
@@ -211,6 +223,8 @@ public actor RemindersStore {
       }
     }
 
+    let sectionNames = SectionResolver().resolveSectionNames(for: reminderData.map { $0.id })
+
     return reminderData.map { data in
       ReminderItem(
         id: data.id,
@@ -226,6 +240,7 @@ public actor RemindersStore {
         lastModifiedDate: data.lastModifiedDate,
         creationDate: data.creationDate
       )
+      item(from: data, sectionName: sectionNames[data.id])
     }
   }
 
@@ -262,6 +277,8 @@ public actor RemindersStore {
   private func item(from reminder: EKReminder) -> ReminderItem {
     let isAllDay = reminder.dueDateComponents?.hour == nil && reminder.dueDateComponents?.minute == nil
     return ReminderItem(
+  private func item(from reminder: EKReminder, sectionName: String? = nil) -> ReminderItem {
+    ReminderItem(
       id: reminder.calendarItemIdentifier,
       title: reminder.title ?? "",
       notes: reminder.notes,
@@ -274,6 +291,22 @@ public actor RemindersStore {
       listName: reminder.calendar.title,
       lastModifiedDate: reminder.lastModifiedDate,
       creationDate: reminder.creationDate
+      sectionName: sectionName
+    )
+  }
+
+  private func item(from data: ReminderData, sectionName: String? = nil) -> ReminderItem {
+    ReminderItem(
+      id: data.id,
+      title: data.title,
+      notes: data.notes,
+      isCompleted: data.isCompleted,
+      completionDate: data.completionDate,
+      priority: ReminderPriority(eventKitValue: data.priority),
+      dueDate: date(from: data.dueDateComponents),
+      listID: data.listID,
+      listName: data.listName,
+      sectionName: sectionName
     )
   }
 }

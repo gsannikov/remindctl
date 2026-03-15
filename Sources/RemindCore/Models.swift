@@ -56,6 +56,7 @@ public struct ReminderItem: Identifiable, Codable, Sendable, Equatable {
   public let listName: String
   public let lastModifiedDate: Date?
   public let creationDate: Date?
+  public let sectionName: String?
 
   public init(
     id: String,
@@ -70,6 +71,7 @@ public struct ReminderItem: Identifiable, Codable, Sendable, Equatable {
     listName: String,
     lastModifiedDate: Date? = nil,
     creationDate: Date? = nil
+    sectionName: String? = nil
   ) {
     self.id = id
     self.title = title
@@ -83,6 +85,7 @@ public struct ReminderItem: Identifiable, Codable, Sendable, Equatable {
     self.listName = listName
     self.lastModifiedDate = lastModifiedDate
     self.creationDate = creationDate
+    self.sectionName = sectionName
   }
 }
 

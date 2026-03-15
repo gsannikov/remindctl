@@ -70,7 +70,7 @@ public struct ReminderItem: Identifiable, Codable, Sendable, Equatable {
     listID: String,
     listName: String,
     lastModifiedDate: Date? = nil,
-    creationDate: Date? = nil
+    creationDate: Date? = nil,
     sectionName: String? = nil
   ) {
     self.id = id
